@@ -1,0 +1,97 @@
+.statistics {
+  padding: var(--space-md);
+  margin-top: var(--space-lg);
+}
+
+.stats-progress {
+  margin-bottom: var(--space-md);
+}
+
+.stats-progress-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-xs);
+}
+
+.stats-label {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.stats-value {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.stats-progress-bar {
+  height: 8px;
+  background: var(--input-bg);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.stats-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--priority-p2) 100%);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.stats-items {
+  display: flex;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--input-border);
+}
+
+.stats-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: 0.8rem;
+}
+
+.stats-item-icon {
+  font-size: 0.9rem;
+}
+
+.stats-item-label {
+  color: var(--text-muted);
+}
+
+.stats-item-value {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.stats-tags {
+  display: flex;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+  margin-top: var(--space-sm);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--input-border);
+}
+
+.stats-tag {
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--tag-color, var(--text-secondary));
+}
+
+[data-theme="dark"] .stats-tag {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+@media (max-width: 480px) {
+  .stats-items {
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+}

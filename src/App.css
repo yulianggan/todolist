@@ -1,0 +1,17 @@
+.app-container {
+  width: 100%;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.app-content {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--space-xl) * 2);
+}
+
+@media (max-width: 768px) {
+  .app-container {
+    max-width: 100%;
+  }
+}

@@ -1,0 +1,156 @@
+.tag-manager-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--space-md);
+}
+
+.tag-manager {
+  width: 100%;
+  max-width: 400px;
+  max-height: 80vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.tag-manager-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-md);
+  border-bottom: 1px solid var(--input-border);
+}
+
+.tag-manager-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--text-primary);
+}
+
+.tag-manager-content {
+  padding: var(--space-md);
+  overflow-y: auto;
+}
+
+.tag-add-form {
+  margin-bottom: var(--space-lg);
+  padding-bottom: var(--space-md);
+  border-bottom: 1px solid var(--input-border);
+}
+
+.tag-add-row {
+  display: flex;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+
+.tag-icon-picker {
+  flex-shrink: 0;
+}
+
+.icon-select {
+  width: 50px;
+  height: 38px;
+  padding: var(--space-xs);
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-sm);
+  font-size: 1.2rem;
+  cursor: pointer;
+  text-align: center;
+}
+
+.tag-name-input {
+  flex: 1;
+}
+
+.tag-color-picker {
+  display: flex;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-md);
+}
+
+.color-option {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.color-option:hover {
+  transform: scale(1.1);
+}
+
+.color-option.active {
+  border-color: var(--text-primary);
+  box-shadow: 0 0 0 2px var(--card-bg);
+}
+
+.tag-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.tag-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--input-bg);
+  border-radius: var(--radius-md);
+}
+
+.tag-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  background: var(--tag-color);
+  color: white;
+  border-radius: 16px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.tag-actions {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.tag-actions .btn-icon {
+  width: 28px;
+  height: 28px;
+  font-size: 0.8rem;
+}
+
+.tag-actions .btn-icon.delete:hover {
+  color: var(--priority-p1);
+}
+
+.tag-edit-form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+}
+
+.tag-edit-form .input {
+  flex: 1;
+  padding: var(--space-xs) var(--space-sm);
+}
+
+.w-full {
+  width: 100%;
+}
