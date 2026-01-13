@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { v4 as uuidv4 } from "uuid";
-import { getTodayDateString } from "../utils/dateUtils";
+import { getTodayDateString, getRepeatDayInfo } from "../utils/dateUtils";
 import "./TaskInput.css";
 
 const DEFAULT_TAGS = [
@@ -12,6 +12,13 @@ const DEFAULT_TAGS = [
   { id: "finance", name: "财务", icon: "💰", color: "var(--tag-finance)" },
 ];
 
+const REPEAT_OPTIONS = [
+  { value: "none", label: "不重复", icon: "➖" },
+  { value: "daily", label: "每日", icon: "🔄" },
+  { value: "weekly", label: "每周", icon: "📅" },
+  { value: "monthly", label: "每月", icon: "🗓️" },
+];
+
 export default function TaskInput({
   onAddTask,
   tags = DEFAULT_TAGS,
@@ -19,7 +26,7 @@ export default function TaskInput({
 }) {
   const [title, setTitle] = useState("");
   const [isExpanded, setIsExpanded] = useState(false);
-  const [isDaily, setIsDaily] = useState(false);
+  const [repeatType, setRepeatType] = useState("none");
   const [isUrgent, setIsUrgent] = useState(false);
   const [isImportant, setIsImportant] = useState(false);
   const [dueDate, setDueDate] = useState("");
@@ -30,10 +37,17 @@ export default function TaskInput({
     e.preventDefault();
     if (!title.trim()) return;
 
+    const { repeatDayOfWeek, repeatDayOfMonth } = getRepeatDayInfo(
+      dueDate,
+      repeatType,
+    );
+
     const newTask = {
       id: uuidv4(),
       title: title.trim(),
-      isDaily,
+      repeatType,
+      repeatDayOfWeek,
+      repeatDayOfMonth,
       isUrgent,
       isImportant,
       completed: false,
@@ -50,7 +64,7 @@ export default function TaskInput({
 
   const resetForm = () => {
     setTitle("");
-    setIsDaily(false);
+    setRepeatType("none");
     setIsUrgent(false);
     setIsImportant(false);
     setDueDate("");
@@ -132,15 +146,20 @@ export default function TaskInput({
             </div>
 
             <div className="task-input-toggles">
-              <label className="toggle-chip" data-active={isDaily}>
-                <input
-                  type="checkbox"
-                  checked={isDaily}
-                  onChange={(e) => setIsDaily(e.target.checked)}
-                />
-                <span className="toggle-icon">🔄</span>
-                <span>每日重复</span>
-              </label>
+              <div className="repeat-select-group">
+                <span className="repeat-label">🔄 重复:</span>
+                <select
+                  className="repeat-select"
+                  value={repeatType}
+                  onChange={(e) => setRepeatType(e.target.value)}
+                >
+                  {REPEAT_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.icon} {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
               <label className="toggle-chip" data-active={isUrgent}>
                 <input
                   type="checkbox"

@@ -91,6 +91,41 @@
   gap: var(--space-sm);
   flex-wrap: wrap;
   margin-bottom: var(--space-md);
+  align-items: center;
+}
+
+.repeat-select-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 20px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.repeat-label {
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.repeat-select {
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-family: inherit;
+  cursor: pointer;
+  outline: none;
+  padding: 0;
+  padding-right: var(--space-xs);
+}
+
+.repeat-select option {
+  background: var(--card-bg);
+  color: var(--text-primary);
 }
 
 .toggle-chip {

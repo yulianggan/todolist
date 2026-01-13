@@ -10,6 +10,15 @@
   min-height: calc(100vh - var(--space-xl) * 2);
 }
 
+.loading-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: var(--space-xl);
+  color: var(--text-secondary);
+  font-size: var(--font-size-lg);
+}
+
 @media (max-width: 768px) {
   .app-container {
     max-width: 100%;

@@ -109,9 +109,19 @@
   background: var(--card-bg);
 }
 
-.task-badge.daily {
+.task-badge.repeat-daily {
   background: rgba(244, 162, 97, 0.2);
   color: var(--priority-p2);
+}
+
+.task-badge.repeat-weekly {
+  background: rgba(129, 178, 154, 0.2);
+  color: var(--priority-p3);
+}
+
+.task-badge.repeat-monthly {
+  background: rgba(162, 155, 254, 0.2);
+  color: #a29bfe;
 }
 
 .task-item-actions {

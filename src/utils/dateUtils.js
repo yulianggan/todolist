@@ -5,6 +5,9 @@ import {
   isPast,
   differenceInDays,
   parseISO,
+  getDay,
+  getDate,
+  getDaysInMonth,
 } from "date-fns";
 import { zhCN } from "date-fns/locale";
 
@@ -56,13 +59,109 @@ export function isDueToday(dueDate) {
   return isToday(date);
 }
 
+export function getTodayDateString() {
+  return format(new Date(), "yyyy-MM-dd");
+}
+
+export function formatDateForDisplay(date) {
+  return format(new Date(date), "yyyy年M月d日", { locale: zhCN });
+}
+
+export function getRepeatDayInfo(dueDate, repeatType) {
+  if (repeatType === "none") {
+    return { repeatDayOfWeek: null, repeatDayOfMonth: null };
+  }
+
+  const referenceDate = dueDate ? parseISO(dueDate) : new Date();
+
+  return {
+    repeatDayOfWeek: repeatType === "weekly" ? getDay(referenceDate) : null,
+    repeatDayOfMonth: repeatType === "monthly" ? getDate(referenceDate) : null,
+  };
+}
+
+const DAY_NAMES = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+
+export function getRepeatLabel(task) {
+  if (!task.repeatType || task.repeatType === "none") return null;
+
+  switch (task.repeatType) {
+    case "daily":
+      return { icon: "🔄", text: "每日" };
+    case "weekly":
+      const dayName = DAY_NAMES[task.repeatDayOfWeek] || "";
+      return { icon: "📅", text: `每${dayName}` };
+    case "monthly":
+      return { icon: "🗓️", text: `每月${task.repeatDayOfMonth}号` };
+    default:
+      return null;
+  }
+}
+
+function shouldResetTask(task, now) {
+  if (!task.repeatType || task.repeatType === "none" || !task.completed) {
+    return false;
+  }
+
+  const today = format(now, "yyyy-MM-dd");
+  const currentDayOfWeek = getDay(now);
+  const currentDayOfMonth = getDate(now);
+
+  if (task.lastResetDate === today) {
+    return false;
+  }
+
+  switch (task.repeatType) {
+    case "daily":
+      return true;
+
+    case "weekly":
+      if (task.repeatDayOfWeek === currentDayOfWeek) {
+        return true;
+      }
+      return false;
+
+    case "monthly":
+      let targetDay = task.repeatDayOfMonth;
+      const daysInCurrentMonth = getDaysInMonth(now);
+      if (targetDay > daysInCurrentMonth) {
+        targetDay = daysInCurrentMonth;
+      }
+      if (currentDayOfMonth === targetDay) {
+        return true;
+      }
+      return false;
+
+    default:
+      return false;
+  }
+}
+
+export function checkAndResetRepeatTasks(tasks, editTask) {
+  const now = new Date();
+  const today = format(now, "yyyy-MM-dd");
+  let resetCount = 0;
+
+  tasks.forEach((task) => {
+    if (shouldResetTask(task, now)) {
+      editTask(task.id, {
+        completed: false,
+        lastResetDate: today,
+      });
+      resetCount++;
+    }
+  });
+
+  return resetCount;
+}
+
 export function checkAndResetDailyTasks(tasks, setTasks) {
   const today = new Date().toDateString();
   const lastResetDate = localStorage.getItem("lastResetDate");
 
   if (lastResetDate !== today) {
     const resetTasks = tasks.map((task) => {
-      if (task.isDaily && task.completed) {
+      if (task.repeatType === "daily" && task.completed) {
         return { ...task, completed: false };
       }
       return task;
@@ -73,12 +172,4 @@ export function checkAndResetDailyTasks(tasks, setTasks) {
     return true;
   }
   return false;
-}
-
-export function getTodayDateString() {
-  return format(new Date(), "yyyy-MM-dd");
-}
-
-export function formatDateForDisplay(date) {
-  return format(new Date(date), "yyyy年M月d日", { locale: zhCN });
 }

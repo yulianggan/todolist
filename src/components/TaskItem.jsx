@@ -2,7 +2,12 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { formatDueDate, isOverdue, isDueToday } from "../utils/dateUtils";
+import {
+  formatDueDate,
+  isOverdue,
+  isDueToday,
+  getRepeatLabel,
+} from "../utils/dateUtils";
 import "./TaskItem.css";
 
 export default function TaskItem({
@@ -33,6 +38,7 @@ export default function TaskItem({
   const dueDateStr = formatDueDate(task.dueDate, task.dueTime);
   const overdue = !task.completed && isOverdue(task.dueDate, task.dueTime);
   const dueToday = isDueToday(task.dueDate);
+  const repeatLabel = getRepeatLabel(task);
 
   const handleSaveEdit = () => {
     if (editTitle.trim() && editTitle !== task.title) {
@@ -105,7 +111,11 @@ export default function TaskItem({
             </span>
           )}
 
-          {task.isDaily && <span className="task-badge daily">🔄 每日</span>}
+          {repeatLabel && (
+            <span className={`task-badge repeat-${task.repeatType}`}>
+              {repeatLabel.icon} {repeatLabel.text}
+            </span>
+          )}
 
           {taskTags.map((tag) => (
             <span

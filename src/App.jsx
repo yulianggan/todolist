@@ -1,83 +1,79 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import { AnimatePresence } from "framer-motion";
 import { ThemeProvider } from "./context/ThemeContext";
-import { useLocalStorage } from "./hooks/useLocalStorage";
-import { checkAndResetDailyTasks } from "./utils/dateUtils";
+import { useSupabaseTasks } from "./hooks/useSupabaseTasks";
+import { useSupabaseTags } from "./hooks/useSupabaseTags";
+import { checkAndResetRepeatTasks } from "./utils/dateUtils";
+import {
+  requestNotificationPermission,
+  checkTaskNotifications,
+  isNotificationSupported,
+} from "./utils/notificationUtils";
 import Header from "./components/Header";
-import TaskInput, { DEFAULT_TAGS } from "./components/TaskInput";
+import TaskInput from "./components/TaskInput";
 import TaskList from "./components/TaskList";
 import FilterBar from "./components/FilterBar";
 import Statistics from "./components/Statistics";
 import TagManager from "./components/TagManager";
 import "./App.css";
 
+const CHECK_INTERVAL_MS = 60000;
+
 function TodoApp() {
-  const [tasks, setTasks] = useLocalStorage("todolist-tasks", []);
-  const [tags, setTags] = useLocalStorage("todolist-tags", DEFAULT_TAGS);
+  const {
+    tasks,
+    loading: tasksLoading,
+    addTask,
+    toggleTask,
+    deleteTask,
+    editTask,
+    reorderTasks,
+  } = useSupabaseTasks([]);
+
+  const { tags, loading: tagsLoading, updateTags } = useSupabaseTags();
+
   const [filter, setFilter] = useState("all");
   const [tagFilter, setTagFilter] = useState([]);
   const [showTagManager, setShowTagManager] = useState(false);
+  const hasInitialized = useRef(false);
 
   useEffect(() => {
-    checkAndResetDailyTasks(tasks, setTasks);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (isNotificationSupported()) {
+      requestNotificationPermission();
+    }
   }, []);
 
-  const handleAddTask = useCallback(
-    (newTask) => {
-      setTasks((prev) => [...prev, newTask]);
-    },
-    [setTasks],
-  );
+  useEffect(() => {
+    if (!tasksLoading && tasks.length > 0 && !hasInitialized.current) {
+      hasInitialized.current = true;
+      checkAndResetRepeatTasks(tasks, editTask);
+    }
+  }, [tasksLoading, tasks, editTask]);
 
-  const handleToggleTask = useCallback(
-    (taskId) => {
-      setTasks((prev) =>
-        prev.map((task) =>
-          task.id === taskId ? { ...task, completed: !task.completed } : task,
-        ),
-      );
-    },
-    [setTasks],
-  );
+  useEffect(() => {
+    if (tasksLoading) return;
 
-  const handleDeleteTask = useCallback(
-    (taskId) => {
-      setTasks((prev) => prev.filter((task) => task.id !== taskId));
-    },
-    [setTasks],
-  );
+    checkTaskNotifications(tasks);
+    checkAndResetRepeatTasks(tasks, editTask);
 
-  const handleEditTask = useCallback(
-    (taskId, updates) => {
-      setTasks((prev) =>
-        prev.map((task) =>
-          task.id === taskId ? { ...task, ...updates } : task,
-        ),
-      );
-    },
-    [setTasks],
-  );
+    const intervalId = setInterval(() => {
+      checkTaskNotifications(tasks);
+      checkAndResetRepeatTasks(tasks, editTask);
+    }, CHECK_INTERVAL_MS);
 
-  const handleReorderTask = useCallback(
-    (activeId, overId) => {
-      if (!overId) return;
+    return () => clearInterval(intervalId);
+  }, [tasks, tasksLoading, editTask]);
 
-      setTasks((prev) => {
-        const oldIndex = prev.findIndex((t) => t.id === activeId);
-        const newIndex = prev.findIndex((t) => t.id === overId);
-
-        if (oldIndex === -1 || newIndex === -1) return prev;
-
-        const newTasks = [...prev];
-        const [removed] = newTasks.splice(oldIndex, 1);
-        newTasks.splice(newIndex, 0, removed);
-
-        return newTasks.map((task, index) => ({ ...task, order: index }));
-      });
-    },
-    [setTasks],
-  );
+  if (tasksLoading || tagsLoading) {
+    return (
+      <div className="app-container">
+        <div className="app-content">
+          <Header />
+          <div className="loading-state">加载中...</div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="app-container">
@@ -85,7 +81,7 @@ function TodoApp() {
         <Header />
 
         <TaskInput
-          onAddTask={handleAddTask}
+          onAddTask={addTask}
           tags={tags}
           onManageTags={() => setShowTagManager(true)}
         />
@@ -103,10 +99,10 @@ function TodoApp() {
           tags={tags}
           filter={filter}
           tagFilter={tagFilter}
-          onToggle={handleToggleTask}
-          onDelete={handleDeleteTask}
-          onEdit={handleEditTask}
-          onReorder={handleReorderTask}
+          onToggle={toggleTask}
+          onDelete={deleteTask}
+          onEdit={editTask}
+          onReorder={reorderTasks}
         />
 
         <Statistics tasks={tasks} tags={tags} />
@@ -116,7 +112,7 @@ function TodoApp() {
         {showTagManager && (
           <TagManager
             tags={tags}
-            onTagsChange={setTags}
+            onTagsChange={updateTags}
             onClose={() => setShowTagManager(false)}
           />
         )}
